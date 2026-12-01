@@ -167,6 +167,14 @@ locals {
       enable_dockerhub_secrets = false
       enable_bedrock_secret    = true
     }
+    "loom-sync" = {
+      name                     = "loom-sync"
+      license                  = "MIT"
+      topics                   = ["homelab"]
+      visibility               = "public"
+      enable_dockerhub_secrets = false
+      enable_bedrock_secret    = true
+    }
   }
 }
 
