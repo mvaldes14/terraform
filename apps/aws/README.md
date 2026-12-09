@@ -14,6 +14,7 @@ type), this app is heterogeneous — organize by **one file per service**.
 | `outputs.tf`   | Aggregated outputs                                            |
 | `kms.tf`       | KMS keys                                                      |
 | `s3.tf`        | S3 buckets (loop pattern)                                     |
+| `ec2.tf`       | Dedicated public VPC and SSM-managed compute instance        |
 
 ## Auth
 
@@ -39,3 +40,16 @@ Append to `local.s3_buckets` in `s3.tf` (key = globally-unique bucket name):
 ```
 
 Every bucket gets a public-access block by default; `versioning` is opt-in.
+
+## Compute instance
+
+`ec2.tf` provisions one `c7a.4xlarge` Ubuntu 24.04 instance in a dedicated VPC
+and public subnet. Its security group has no ingress rules; outbound traffic is
+open for SSM, package updates, and workload needs. SSM access uses the
+`AmazonSSMManagedInstanceCore` instance role. IMDSv2 is required and the 50 GB
+gp3 root volume is encrypted.
+
+A CloudWatch alarm stops the instance after 12 consecutive five-minute periods
+with average CPU utilization at or below 5%. Stopped instances retain EBS data
+and can be started again; the public IPv4 can change after stop/start. Tailscale
+installation, auth, tags, and ACLs are intentionally not managed here.
