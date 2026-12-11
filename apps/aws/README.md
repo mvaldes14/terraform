@@ -8,17 +8,24 @@ type), this app is heterogeneous — organize by **one file per service**.
 | File           | Purpose                                                        |
 | -------------- | ------------------------------------------------------------- |
 | `providers.tf` | `hashicorp/aws` `5.8.0`, assume-role auth, `region`, `default_tags` |
-| `state.tf`     | Terraform Cloud workspace `aws` (org `mvaldes`)              |
+| `state.tf`     | S3 backend: `mvaldes-terraform-state`, key `aws/terraform.tfstate` |
 | `variables.tf` | `region`, `environment`                                       |
 | `locals.tf`    | `common_tags` (applied to everything via `default_tags`)     |
 | `outputs.tf`   | Aggregated outputs                                            |
 | `kms.tf`       | KMS keys                                                      |
 | `s3.tf`        | S3 buckets (loop pattern)                                     |
+| `ec2.tf`       | Dedicated public VPC and SSM-managed compute instance        |
 
 ## Auth
 
-Provider assumes `arn:aws:iam::375195053376:role/terraform-assume-role`. Base
-credentials come from the environment (or the Terraform Cloud workspace).
+Terraform state is stored in S3 bucket `mvaldes-terraform-state` at
+`aws/terraform.tfstate` in `us-east-1`; S3 native lockfile locking is enabled.
+The S3 backend assumes `arn:aws:iam::375195053376:role/TerraformStateAccess`
+without an external ID; no static AWS access key is configured. The
+AWS provider separately assumes the pre-created role
+`arn:aws:iam::375195053376:role/TerraformComputeAccess`.
+AWS credential chain or workload identity must provide the initial credentials
+for role assumption.
 
 ## Conventions
 
@@ -39,3 +46,16 @@ Append to `local.s3_buckets` in `s3.tf` (key = globally-unique bucket name):
 ```
 
 Every bucket gets a public-access block by default; `versioning` is opt-in.
+
+## Compute instance
+
+`ec2.tf` provisions one `c7a.4xlarge` Ubuntu 24.04 instance in a dedicated VPC
+and public subnet. Its security group has no ingress rules; outbound traffic is
+open for SSM, package updates, and workload needs. SSM access uses the
+`AmazonSSMManagedInstanceCore` instance role. IMDSv2 is required and the 50 GB
+gp3 root volume is encrypted.
+
+A CloudWatch alarm stops the instance after 12 consecutive five-minute periods
+with average CPU utilization at or below 5%. Stopped instances retain EBS data
+and can be started again; the public IPv4 can change after stop/start. Tailscale
+installation, auth, tags, and ACLs are intentionally not managed here.
