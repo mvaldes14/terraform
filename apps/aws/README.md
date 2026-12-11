@@ -8,7 +8,7 @@ type), this app is heterogeneous — organize by **one file per service**.
 | File           | Purpose                                                        |
 | -------------- | ------------------------------------------------------------- |
 | `providers.tf` | `hashicorp/aws` `5.8.0`, assume-role auth, `region`, `default_tags` |
-| `state.tf`     | Terraform Cloud workspace `aws` (org `mvaldes`)              |
+| `state.tf`     | S3 backend: `mvaldes-terraform-state`, key `aws/terraform.tfstate` |
 | `variables.tf` | `region`, `environment`                                       |
 | `locals.tf`    | `common_tags` (applied to everything via `default_tags`)     |
 | `outputs.tf`   | Aggregated outputs                                            |
@@ -18,8 +18,14 @@ type), this app is heterogeneous — organize by **one file per service**.
 
 ## Auth
 
-Provider assumes `arn:aws:iam::375195053376:role/terraform-assume-role`. Base
-credentials come from the environment (or the Terraform Cloud workspace).
+Terraform state is stored in S3 bucket `mvaldes-terraform-state` at
+`aws/terraform.tfstate` in `us-east-1`; S3 native lockfile locking is enabled.
+The S3 backend assumes `arn:aws:iam::375195053376:role/TerraformStateAccess`
+without an external ID; no static AWS access key is configured. The
+AWS provider separately assumes the pre-created role
+`arn:aws:iam::375195053376:role/TerraformComputeAccess`.
+AWS credential chain or workload identity must provide the initial credentials
+for role assumption.
 
 ## Conventions
 
