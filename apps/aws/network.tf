@@ -51,8 +51,16 @@ resource "aws_route_table_association" "compute_public" {
 
 resource "aws_security_group" "compute_instance" {
   name        = "compute-instance"
-  description = "No inbound access; manage instance through SSM or Tailscale"
+  description = "SSH access from trusted public IP; outbound connectivity enabled"
   vpc_id      = aws_vpc.compute.id
+
+  ingress {
+    description = "SSH from trusted public IP"
+    from_port   = 22
+    to_port     = 22
+    protocol    = "tcp"
+    cidr_blocks = ["68.47.44.231/32"]
+  }
 
   egress {
     description = "Outbound connectivity for SSM, updates, and workload"

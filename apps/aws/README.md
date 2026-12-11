@@ -50,8 +50,10 @@ Every bucket gets a public-access block by default; `versioning` is opt-in.
 ## Compute instance
 
 `ec2.tf` provisions one `c7a.4xlarge` Ubuntu 24.04 instance in a dedicated VPC
-and public subnet. Its security group has no ingress rules; outbound traffic is
-open for SSM, package updates, and workload needs. SSM access uses the
+and public subnet. Its security group allows inbound SSH (TCP/22) only from
+`68.47.44.231/32`; outbound traffic is open for SSM, package updates, and
+workload needs. SSH key/password configuration is managed on the instance, not
+by this Terraform. SSM access uses the
 `AmazonSSMManagedInstanceCore` instance role. IMDSv2 is required and the 50 GB
 gp3 root volume is encrypted.
 
