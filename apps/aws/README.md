@@ -55,7 +55,7 @@ open for SSM, package updates, and workload needs. SSM access uses the
 `AmazonSSMManagedInstanceCore` instance role. IMDSv2 is required and the 50 GB
 gp3 root volume is encrypted.
 
-A CloudWatch alarm stops the instance after 12 consecutive five-minute periods
-with average CPU utilization at or below 5%. Stopped instances retain EBS data
-and can be started again; the public IPv4 can change after stop/start. Tailscale
-installation, auth, tags, and ACLs are intentionally not managed here.
+Stopped instances retain EBS data and can be started again. An Elastic IP is
+allocated and associated with the instance, keeping its public IPv4 stable across
+stop/start cycles. Tailscale installation, auth, tags, and ACLs are intentionally
+not managed here.

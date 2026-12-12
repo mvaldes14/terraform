@@ -28,6 +28,19 @@ resource "aws_iam_instance_profile" "compute_instance" {
   role = aws_iam_role.compute_instance.name
 }
 
+resource "aws_eip" "compute" {
+  domain = "vpc"
+
+  tags = {
+    Name = "DevBox"
+  }
+}
+
+resource "aws_eip_association" "compute" {
+  instance_id   = aws_instance.compute.id
+  allocation_id = aws_eip.compute.id
+}
+
 resource "aws_instance" "compute" {
   ami                         = data.aws_ssm_parameter.ubuntu_2404_ami.value
   instance_type               = "c7a.4xlarge"
@@ -52,24 +65,6 @@ resource "aws_instance" "compute" {
   depends_on = [aws_iam_role_policy_attachment.compute_ssm]
 
   tags = {
-    Name = "compute-c7a-4xlarge"
-  }
-}
-
-resource "aws_cloudwatch_metric_alarm" "compute_idle" {
-  alarm_name          = "compute-instance-idle-stop"
-  alarm_description   = "Stop compute instance after 60 minutes at or below 5% average CPU utilization"
-  comparison_operator = "LessThanOrEqualToThreshold"
-  evaluation_periods  = 12
-  metric_name         = "CPUUtilization"
-  namespace           = "AWS/EC2"
-  period              = 300
-  statistic           = "Average"
-  threshold           = 5
-  treat_missing_data  = "notBreaching"
-  alarm_actions       = ["arn:aws:automate:${var.region}:ec2:stop"]
-
-  dimensions = {
-    InstanceId = aws_instance.compute.id
+    Name = "DevBox"
   }
 }
