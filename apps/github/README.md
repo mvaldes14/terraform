@@ -11,13 +11,14 @@ Manages all `mvaldes14` GitHub repositories from a single loopable map, via the
 | `data.tf`      | Data sources (e.g. the externally-managed `blog` repo)                  |
 | `variables.tf` | Sensitive inputs: DockerHub creds, Bedrock key, event webhook URL      |
 | `providers.tf` | Provider `integrations/github` `6.9.1`, owner `mvaldes14`               |
-| `state.tf`     | Terraform Cloud workspace `github`                                      |
+| `state.tf`     | S3 backend: `mvaldes-terraform-state`, key `github/terraform.tfstate`   |
+| `imports.tf`  | Imports every configured repository into the new state                  |
 
 ## Auth
 
 Provider reads `GITHUB_TOKEN` from the environment. Set it — along with the
 `dockerhub_token`, `dockerhub_username`, `bedrock_api_key`, and `gh_events_url`
-variables — as sensitive values in the `github` Terraform Cloud workspace.
+variables — through the execution environment (for example, Atlantis/Terraform Cloud workspace environment vars). The S3 backend assumes `arn:aws:iam::375195053376:role/TerraformStateAccess`; initial AWS credentials must permit that role assumption.
 
 ## Add a repository
 
@@ -48,17 +49,21 @@ events) is attached to every repo via `var.gh_events_url`.
 | `enable_bedrock_secret`    | When `true`, sets the `BEDROCK_API_KEY` secret                     |
 | `archived`                 | Present on archived repos (see `linear.nvim`, `todoist.nvim`)      |
 
-## Import an existing repository
+## State migration and repository imports
 
-```bash
-terraform import 'module.repositories["repo-name"].github_repository.repo' repo-name
-```
+State is stored in S3 bucket `mvaldes-terraform-state` at
+`github/terraform.tfstate` in `us-east-1`, with native S3 lockfile locking.
+The backend assumes `arn:aws:iam::375195053376:role/TerraformStateAccess`.
 
-Then add the matching entry to `local.repositories` so config and state agree.
+`imports.tf` imports every entry in `local.repositories` into this state. The
+old Terraform Cloud state is not migrated automatically; initialize the S3
+backend and apply the imports before disabling or deleting the old workspace.
+Review the plan carefully to confirm imports are planned rather than creates
+or destructive updates.
 
 ## Note on structure
 
-This is one Terraform Cloud workspace, so all `*.tf` files load into a single
+This is one Terraform root module, so all `*.tf` files load into a single
 state. Separate concerns by **file** (`repos.tf`, `actions.tf`, …), not by
 subfolder — Terraform does not recurse into subdirectories, and repo-scoped
 resources (secrets, webhooks) belong in the same state as the repos they attach to.

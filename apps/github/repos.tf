@@ -85,20 +85,6 @@ locals {
       visibility               = "public"
       enable_dockerhub_secrets = false
     }
-    "k8s-lsp" = {
-      name                     = "k8s-lsp"
-      license                  = "MIT"
-      topics                   = ["neovim"]
-      visibility               = "public"
-      enable_dockerhub_secrets = false
-    }
-    "otel-collector" = {
-      name                     = "otel-collector"
-      license                  = "MIT"
-      topics                   = ["homelab"]
-      visibility               = "public"
-      enable_dockerhub_secrets = false
-    }
     "dotfiles-vorpal" = {
       name                     = "dotfiles-vorpal"
       license                  = "MIT"
@@ -151,13 +137,6 @@ locals {
       visibility               = "private"
       enable_dockerhub_secrets = false
       enable_bedrock_secret    = true
-    }
-    "k8s-infra" = {
-      name                     = "k8s-infra"
-      license                  = "MIT"
-      topics                   = ["homelab"]
-      visibility               = "public"
-      enable_dockerhub_secrets = false
     }
     "decision-gateway" = {
       name                     = "decision-gateway"
