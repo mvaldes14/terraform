@@ -11,6 +11,5 @@ terraform {
 }
 
 provider "cloudflare" {
-  # Auth via the CLOUDFLARE_API_TOKEN environment variable.
-  # Set it as a sensitive environment variable in the Terraform Cloud workspace.
+  api_token = var.cloudflare_api_key
 }
