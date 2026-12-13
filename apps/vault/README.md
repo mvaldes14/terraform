@@ -9,7 +9,7 @@ module is the *reader* other apps use to pull secrets back out.
 | File           | Purpose                                                        |
 | -------------- | ------------------------------------------------------------- |
 | `providers.tf` | `hashicorp/vault` `5.10.1`, address, token auth via env        |
-| `state.tf`     | Terraform Cloud workspace `vault` (org `mvaldes`)             |
+| `state.tf`     | S3 backend: `mvaldes-terraform-state`, key `vault/terraform.tfstate` |
 | `variables.tf` | `vault_address`                                              |
 | `mounts.tf`    | KV secret engines (loop over `local.kv_mounts`)              |
 | `policies.tf`  | ACL policies — auto-discovered from `policies/*.hcl`          |
@@ -17,9 +17,17 @@ module is the *reader* other apps use to pull secrets back out.
 
 ## Auth
 
-Provider reads `VAULT_TOKEN` from the environment. Set it as a sensitive
-environment variable in the `vault` Terraform Cloud workspace; set the address
-via `var.vault_address` (default `https://vault.mvaldes.dev`).
+Provider reads `VAULT_TOKEN` from the environment and `var.vault_address`
+(default `https://vault.mvaldes.dev`). Configure credentials for
+`arn:aws:iam::375195053376:role/TerraformStateAccess` so Terraform can access
+S3 state. The S3 backend assumes this role.
+
+## State migration
+
+The backend is S3: bucket `mvaldes-terraform-state`, key
+`vault/terraform.tfstate`, region `us-east-1`. To migrate the existing Terraform
+Cloud state, run `terraform init -migrate-state` with AWS credentials that can
+assume the state-access role, then verify state and plan before applying.
 
 ## Add things
 
