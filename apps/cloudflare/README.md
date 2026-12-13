@@ -10,13 +10,26 @@ Manages Cloudflare DNS records for internal services using a single, loopable li
 | `imports.tf`  | `existing_record_ids` map + `for_each` import block            |
 | `variables.tf`| `cloudflare_zone_id`                                           |
 | `providers.tf`| Provider `cloudflare/cloudflare` `5.22.0`                      |
-| `state.tf`    | Terraform Cloud workspace `cloudflare`                         |
+| `state.tf`    | S3 backend: `mvaldes-terraform-state`, key `cloudflare/terraform.tfstate` |
 
 ## Auth
 
 Provider reads `CLOUDFLARE_API_TOKEN` from the environment. Set it as a sensitive
-environment variable in the `cloudflare` Terraform Cloud workspace, and set the
-`cloudflare_zone_id` Terraform variable.
+environment variable in the execution environment (for example, Atlantis/Terraform
+Cloud workspace environment vars), and set the `cloudflare_zone_id` Terraform
+variable.
+
+## State migration
+
+State is stored in S3 bucket `mvaldes-terraform-state` at
+`cloudflare/terraform.tfstate` in `us-east-1`, with native S3 lockfile locking.
+The S3 backend assumes `arn:aws:iam::375195053376:role/TerraformStateAccess`.
+Initial AWS credentials must permit assuming that role.
+
+The existing Terraform Cloud state is not migrated automatically. Initialize the
+S3 backend with the migration option, then verify the state and plan before
+retiring the old workspace. Keep the old workspace intact until migration is
+confirmed.
 
 ## Add a new record
 
