@@ -16,9 +16,7 @@ Manages all `mvaldes14` GitHub repositories from a single loopable map, via the
 
 ## Auth
 
-Provider reads `GITHUB_TOKEN` from the environment. Set it — along with the
-`dockerhub_token`, `dockerhub_username`, `bedrock_api_key`, and `gh_events_url`
-variables — through the execution environment (for example, Atlantis/Terraform Cloud workspace environment vars). The S3 backend assumes `arn:aws:iam::375195053376:role/TerraformStateAccess`; initial AWS credentials must permit that role assumption.
+At plan/apply time, Atlantis authenticates to Vault using its Kubernetes service-account JWT. The app reads credentials from KV v2 mount `terraform`, path `github`. Required keys: `github_token`, `dockerhub_token`, `dockerhub_username`, `bedrock_api_key`, and `gh_events_url`. Remove corresponding Terraform Cloud workspace variables after confirming Vault values and a successful plan. The S3 backend assumes `arn:aws:iam::375195053376:role/TerraformStateAccess`; initial AWS credentials must permit that role assumption.
 
 ## Add a repository
 

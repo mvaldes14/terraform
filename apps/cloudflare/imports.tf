@@ -35,5 +35,5 @@ import {
   for_each = local.existing_record_ids
 
   to = cloudflare_dns_record.this[each.key]
-  id = "${var.cloudflare_zone_id}/${each.value}"
+  id = "${local.cloudflare_secrets["cloudflare_zone_id"]}/${each.value}"
 }

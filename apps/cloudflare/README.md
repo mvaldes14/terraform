@@ -14,10 +14,7 @@ Manages Cloudflare DNS records for internal services using a single, loopable li
 
 ## Auth
 
-Provider reads `CLOUDFLARE_API_TOKEN` from the environment. Set it as a sensitive
-environment variable in the execution environment (for example, Atlantis/Terraform
-Cloud workspace environment vars), and set the `cloudflare_zone_id` Terraform
-variable.
+At plan/apply time, Atlantis authenticates to Vault using its Kubernetes service-account JWT. The app reads secrets from KV v2 mount `terraform`, path `cloudflare`. Required keys: `cloudflare_api_key`, `cloudflare_zone_id`, and `cloudflare_tunnel_id`. Remove corresponding Terraform Cloud workspace variables after confirming Vault values and a successful plan.
 
 ## State migration
 
