@@ -7,7 +7,6 @@ Manages Cloudflare DNS records for internal services using a single, loopable li
 | File          | Purpose                                                        |
 | ------------- | ------------------------------------------------------------- |
 | `records.tf`  | `dns_records` list (append here) + map + `cloudflare_dns_record.this` loop |
-| `imports.tf`  | `existing_record_ids` map + `for_each` import block            |
 | `variables.tf`| `cloudflare_zone_id`                                           |
 | `providers.tf`| Provider `cloudflare/cloudflare` `5.22.0`                      |
 | `state.tf`    | S3 backend: `mvaldes-terraform-state`, key `cloudflare/terraform.tfstate` |
@@ -41,13 +40,10 @@ Optional keys: `ttl` (default `1` = auto), `proxied` (default `false`),
 
 ## Import an existing record
 
-1. Add the record to `local.dns_records` as above.
-2. Get its Cloudflare record ID (`./scripts/list-records.sh <zone_id>`).
-3. Add it to `local.existing_record_ids` in `imports.tf`, keyed `"<name>-<type>"`:
+Add the record to `local.dns_records`, then import it into state with Terraform:
 
-   ```hcl
-   "vault-A" = "372e67954025e0ba6aab9def8b8f5a3b"
-   ```
+```sh
+terraform import 'cloudflare_dns_record.this["<service-name>"]' '<zone_id>/<record_id>'
+```
 
-4. Plan/apply — Terraform imports it (ID format `<zone_id>/<record_id>`) and
-   reconciles it to config instead of recreating it.
+Run a plan afterward to verify Terraform reconciles the imported record to config.

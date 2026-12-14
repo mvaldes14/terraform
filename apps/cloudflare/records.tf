@@ -5,8 +5,6 @@
 #
 # The tunnel target is driven by the Vault `terraform/cloudflare` secret.
 #
-# If a record already exists in Cloudflare, also register its record ID in
-# local.existing_record_ids (imports.tf) so it is imported instead of recreated.
 locals {
   # Internal services routed through the Cloudflare Tunnel.
   services = [
@@ -33,8 +31,7 @@ locals {
   ]
 
   # Keyed by service name so for_each addresses stay stable regardless of list
-  # order — this is what makes imports and in-place edits safe. Keys match
-  # local.existing_record_ids (imports.tf).
+  # order, keeping imports and in-place edits safe.
   dns_records_map = {
     for name in local.services : name => {
       name    = name

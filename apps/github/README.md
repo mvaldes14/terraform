@@ -12,7 +12,6 @@ Manages all `mvaldes14` GitHub repositories from a single loopable map, via the
 | `variables.tf` | Sensitive inputs: DockerHub creds, Bedrock key, event webhook URL      |
 | `providers.tf` | Provider `integrations/github` `6.9.1`, owner `mvaldes14`               |
 | `state.tf`     | S3 backend: `mvaldes-terraform-state`, key `github/terraform.tfstate`   |
-| `imports.tf`  | Imports every configured repository into the new state                  |
 
 ## Auth
 
@@ -53,7 +52,6 @@ State is stored in S3 bucket `mvaldes-terraform-state` at
 `github/terraform.tfstate` in `us-east-1`, with native S3 lockfile locking.
 The backend assumes `arn:aws:iam::375195053376:role/TerraformStateAccess`.
 
-`imports.tf` imports every entry in `local.repositories` into this state. The
 old Terraform Cloud state is not migrated automatically; initialize the S3
 backend and apply the imports before disabling or deleting the old workspace.
 Review the plan carefully to confirm imports are planned rather than creates
