@@ -154,6 +154,14 @@ locals {
       enable_dockerhub_secrets = false
       enable_bedrock_secret    = true
     }
+    "otel-lens" = {
+      name                     = "otel-lens"
+      license                  = "MIT"
+      topics                   = ["homelab"]
+      visibility               = "public"
+      enable_dockerhub_secrets = false
+      enable_bedrock_secret    = true
+    }
   }
 }
 
