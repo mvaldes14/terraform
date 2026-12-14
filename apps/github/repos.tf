@@ -176,15 +176,15 @@ module "repositories" {
   license_template = each.value.license
 
   # Configure webhook for all repositories
-  webhook_url    = var.gh_events_url
+  webhook_url    = local.github_secrets["gh_events_url"]
   webhook_events = ["*"]
 
   # Add DockerHub secrets if enabled for this repository
   enable_dockerhub_secrets = lookup(each.value, "enable_dockerhub_secrets", false)
-  dockerhub_token          = var.dockerhub_token
-  dockerhub_username       = var.dockerhub_username
+  dockerhub_token          = local.github_secrets["dockerhub_token"]
+  dockerhub_username       = local.github_secrets["dockerhub_username"]
 
   # Add Bedrock secret if enabled for this repository
   enable_bedrock_secret = lookup(each.value, "enable_bedrock_secret", false)
-  bedrock_api_key       = var.bedrock_api_key
+  bedrock_api_key       = local.github_secrets["bedrock_api_key"]
 }

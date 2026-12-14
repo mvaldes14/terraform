@@ -12,13 +12,10 @@ Manages all `mvaldes14` GitHub repositories from a single loopable map, via the
 | `variables.tf` | Sensitive inputs: DockerHub creds, Bedrock key, event webhook URL      |
 | `providers.tf` | Provider `integrations/github` `6.9.1`, owner `mvaldes14`               |
 | `state.tf`     | S3 backend: `mvaldes-terraform-state`, key `github/terraform.tfstate`   |
-| `imports.tf`  | Imports every configured repository into the new state                  |
 
 ## Auth
 
-Provider reads `GITHUB_TOKEN` from the environment. Set it — along with the
-`dockerhub_token`, `dockerhub_username`, `bedrock_api_key`, and `gh_events_url`
-variables — through the execution environment (for example, Atlantis/Terraform Cloud workspace environment vars). The S3 backend assumes `arn:aws:iam::375195053376:role/TerraformStateAccess`; initial AWS credentials must permit that role assumption.
+At plan/apply time, Atlantis authenticates to Vault using its Kubernetes service-account JWT. The app reads credentials from KV v2 mount `terraform`, path `github`. Required keys: `github_token`, `dockerhub_token`, `dockerhub_username`, `bedrock_api_key`, and `gh_events_url`. Remove corresponding Terraform Cloud workspace variables after confirming Vault values and a successful plan. The S3 backend assumes `arn:aws:iam::375195053376:role/TerraformStateAccess`; initial AWS credentials must permit that role assumption.
 
 ## Add a repository
 
@@ -55,7 +52,6 @@ State is stored in S3 bucket `mvaldes-terraform-state` at
 `github/terraform.tfstate` in `us-east-1`, with native S3 lockfile locking.
 The backend assumes `arn:aws:iam::375195053376:role/TerraformStateAccess`.
 
-`imports.tf` imports every entry in `local.repositories` into this state. The
 old Terraform Cloud state is not migrated automatically; initialize the S3
 backend and apply the imports before disabling or deleting the old workspace.
 Review the plan carefully to confirm imports are planned rather than creates

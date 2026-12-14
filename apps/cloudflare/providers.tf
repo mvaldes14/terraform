@@ -7,9 +7,13 @@ terraform {
       source  = "cloudflare/cloudflare"
       version = "5.22.0"
     }
+    vault = {
+      source  = "hashicorp/vault"
+      version = "5.10.1"
+    }
   }
 }
 
 provider "cloudflare" {
-  api_token = var.cloudflare_api_key
+  api_token = local.cloudflare_secrets["cloudflare_api_key"]
 }
