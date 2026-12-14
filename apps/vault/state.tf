@@ -1,9 +1,13 @@
 terraform {
-  cloud {
-    organization = "mvaldes"
+  backend "s3" {
+    bucket       = "mvaldes-terraform-state"
+    key          = "vault/terraform.tfstate"
+    region       = "us-east-1"
+    use_lockfile = true
 
-    workspaces {
-      name = "vault"
+    assume_role = {
+      role_arn     = "arn:aws:iam::375195053376:role/TerraformStateAccess"
+      session_name = "terraform-state"
     }
   }
 }

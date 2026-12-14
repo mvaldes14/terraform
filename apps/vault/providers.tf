@@ -8,7 +8,15 @@ terraform {
 }
 
 provider "vault" {
-  address = var.vault_address
-  # Auth via the VAULT_TOKEN environment variable.
-  # Set it as a sensitive environment variable in the Terraform Cloud workspace.
+  address          = var.vault_address
+  skip_child_token = true
+
+  auth_login {
+    path = "auth/kubernetes/login"
+
+    parameters = {
+      role = "atlantis"
+      jwt  = file("/var/run/secrets/kubernetes.io/serviceaccount/token")
+    }
+  }
 }
