@@ -177,7 +177,7 @@ module "repositories" {
 
   # Configure webhook for all repositories
   webhook_url    = local.github_secrets["gh_events_url"]
-  webhook_events = ["*"]
+  webhook_events = ["pull_request", "workflow_run", "secret_scanning_alert"]
 
   # Add DockerHub secrets if enabled for this repository
   enable_dockerhub_secrets = lookup(each.value, "enable_dockerhub_secrets", false)
