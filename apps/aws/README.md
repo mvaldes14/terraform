@@ -56,8 +56,8 @@ IPv4. Instance type is configurable with `clickhouse_instance_type` (default
 `m7i.4xlarge`). User data installs Docker, Docker Compose v2, and AWS CLI.
 
 A generated private S3 bucket has public access blocked and scoped instance-role
-permissions. S3 access uses a gateway endpoint on the existing public route table.
-EventBridge Scheduler stops the instance daily at 20:00 UTC; start it manually
+permissions. The existing public subnet provides S3 connectivity through its
+internet gateway. EventBridge Scheduler stops the instance daily at 20:00 UTC; start it manually
 through AWS/SSM when needed. No NAT gateway, SSH, key pair, Tailscale, or inbound
 rules are added for this host.
 

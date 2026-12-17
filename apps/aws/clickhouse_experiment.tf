@@ -58,23 +58,6 @@ resource "aws_iam_instance_profile" "clickhouse_experiment" {
   role = aws_iam_role.clickhouse_experiment.name
 }
 
-resource "aws_vpc_endpoint" "clickhouse_s3" {
-  vpc_id            = aws_vpc.compute.id
-  service_name      = "com.amazonaws.${var.region}.s3"
-  vpc_endpoint_type = "Gateway"
-  route_table_ids   = [aws_route_table.compute_public.id]
-
-  policy = jsonencode({
-    Version = "2012-10-17"
-    Statement = [{
-      Effect    = "Allow"
-      Principal = "*"
-      Action    = ["s3:ListBucket", "s3:GetObject", "s3:PutObject", "s3:DeleteObject"]
-      Resource  = [aws_s3_bucket.clickhouse_experiment.arn, "${aws_s3_bucket.clickhouse_experiment.arn}/*"]
-    }]
-  })
-}
-
 resource "aws_instance" "clickhouse_experiment" {
   ami                         = data.aws_ssm_parameter.ubuntu_2404_ami.value
   instance_type               = var.clickhouse_instance_type
