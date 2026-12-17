@@ -152,10 +152,3 @@ resource "aws_scheduler_schedule" "clickhouse_shutdown" {
   }
 }
 
-output "clickhouse_experiment_instance_id" {
-  value = aws_instance.clickhouse_experiment.id
-}
-
-output "clickhouse_experiment_bucket" {
-  value = aws_s3_bucket.clickhouse_experiment.bucket
-}
