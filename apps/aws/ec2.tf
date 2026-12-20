@@ -42,7 +42,7 @@ resource "aws_eip_association" "compute" {
 }
 
 resource "aws_instance" "compute" {
-  ami                         = data.aws_ssm_parameter.ubuntu_2404_ami.value
+  ami                         = "ami-0a084a1652a5603a3"
   instance_type               = "c7a.4xlarge"
   subnet_id                   = aws_subnet.compute_public.id
   vpc_security_group_ids      = [aws_security_group.compute_instance.id]
@@ -60,6 +60,10 @@ resource "aws_instance" "compute" {
     volume_size           = 50
     encrypted             = true
     delete_on_termination = true
+  }
+
+  lifecycle {
+    prevent_destroy = true
   }
 
   depends_on = [aws_iam_role_policy_attachment.compute_ssm]

@@ -32,8 +32,9 @@ Append an entry to `local.repositories` in `repos.tf`. The map key is the repo n
 }
 ```
 
-Each entry drives one `github-repo` module instance. An event webhook (all
-events) is attached to every repo via `var.gh_events_url`.
+Each entry drives one `github-repo` module instance. A webhook for `pull_request`,
+`workflow_run`, and `secret_scanning_alert` events is attached to every repo via
+`var.gh_events_url`.
 
 ### Options
 
