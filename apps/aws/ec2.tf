@@ -43,7 +43,7 @@ resource "aws_eip_association" "compute" {
 
 resource "aws_instance" "compute" {
   ami                         = "ami-0a084a1652a5603a3"
-  instance_type               = "c7a.4xlarge"
+  instance_type               = "m7a.xlarge"
   subnet_id                   = aws_subnet.compute_public.id
   vpc_security_group_ids      = [aws_security_group.compute_instance.id]
   iam_instance_profile        = aws_iam_instance_profile.compute_instance.name
