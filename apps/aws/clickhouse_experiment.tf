@@ -1,3 +1,7 @@
+data "aws_ssm_parameter" "ubuntu_2404_arm64_ami" {
+  name = "/aws/service/canonical/ubuntu/server/24.04/stable/current/arm64/hvm/ebs-gp3/ami-id"
+}
+
 resource "random_id" "clickhouse_bucket" {
   byte_length = 4
 }
@@ -59,7 +63,7 @@ resource "aws_iam_instance_profile" "clickhouse_experiment" {
 }
 
 resource "aws_instance" "clickhouse_experiment" {
-  ami                         = data.aws_ssm_parameter.ubuntu_2404_ami.value
+  ami                         = data.aws_ssm_parameter.ubuntu_2404_arm64_ami.value
   instance_type               = var.clickhouse_instance_type
   subnet_id                   = aws_subnet.compute_public.id
   vpc_security_group_ids      = [aws_security_group.compute_instance.id]

@@ -13,5 +13,5 @@ variable "environment" {
 variable "clickhouse_instance_type" {
   type        = string
   description = "Instance type for experimental ClickHouse host"
-  default     = "m7i.4xlarge"
+  default     = "m7g.4xlarge"
 }
