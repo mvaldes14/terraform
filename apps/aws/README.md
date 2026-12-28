@@ -46,21 +46,3 @@ Append to `local.s3_buckets` in `s3.tf` (key = globally-unique bucket name):
 ```
 
 Every bucket gets a public-access block by default; `versioning` is opt-in.
-
-## Compute instance
-
-`clickhouse_experiment.tf` provisions an Ubuntu 24.04 ARM64 host in the shared
-VPC/public subnet, with no inbound rules, SSM Session Manager, encrypted 200 GB
-gp3 root storage, and auto-assigned public IPv4. Instance type is configurable
-with `clickhouse_instance_type` (default `m7g.4xlarge`, Graviton). User data
-installs Docker, Docker Compose v2, and AWS CLI.
-
-A generated private S3 bucket has public access blocked and scoped instance-role
-permissions. The existing public subnet provides S3 connectivity through its
-internet gateway. EventBridge Scheduler stops the instance daily at 20:00 UTC; start it manually
-through AWS/SSM when needed. No NAT gateway, SSH, key pair, Tailscale, or inbound
-rules are added for this host.
-
-Stopped instances retain EBS data and can be started again. Its auto-assigned
-public IPv4 can change across stop/start cycles. Tailscale installation, auth,
-tags, and ACLs are intentionally not managed here.

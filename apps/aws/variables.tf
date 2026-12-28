@@ -9,9 +9,3 @@ variable "environment" {
   description = "Environment name, applied to every resource via default_tags"
   default     = "homelab"
 }
-
-variable "clickhouse_instance_type" {
-  type        = string
-  description = "Instance type for experimental ClickHouse host"
-  default     = "m7g.4xlarge"
-}
