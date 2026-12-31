@@ -162,6 +162,14 @@ locals {
       enable_dockerhub_secrets = false
       enable_bedrock_secret    = true
     }
+    "marrow" = {
+      name                     = "marrow"
+      license                  = "MIT"
+      topics                   = ["homelab"]
+      visibility               = "public"
+      enable_dockerhub_secrets = false
+      enable_bedrock_secret    = true
+    }
   }
 }
 
